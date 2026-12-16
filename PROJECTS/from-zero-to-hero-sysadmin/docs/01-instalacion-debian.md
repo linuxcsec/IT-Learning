@@ -1,6 +1,6 @@
 # Fase 01 — Despliegue de Debian 13
 
-**Estado:** Debian instalado y acceso SSH desde el host confirmado. Retirada del entorno gráfico y arranque posterior aún pendientes de comprobar.
+**Estado:** completada operacionalmente. El 16/12/2026 se confirmó que el entorno de escritorio fue eliminado y que SRV01 se administra por consola y SSH. Quedan como verificaciones de seguimiento el arranque posterior a un reinicio y la restauración de una copia independiente.
 
 ## Objetivo
 
@@ -72,18 +72,21 @@ sudo apt-get -s --purge --autoremove remove task-desktop task-kde-desktop
 systemctl is-active NetworkManager networking systemd-networkd
 ```
 
-La última simulación ampliada incluía numerosos paquetes gráficos. No se ha confirmado su ejecución definitiva. Revisar siempre el listado de paquetes que serían eliminados y conservar OpenSSH, sudo, red, LVM, kernel y arranque. Mantener acceso a la consola del hipervisor antes de cambiar el arranque por defecto o reiniciar.
+La última simulación ampliada incluía numerosos paquetes gráficos. Posteriormente el usuario confirmó que eliminó el escritorio y que el acceso SSH sigue funcionando. No se dispone del listado exacto de paquetes retirados ni de la salida de una comprobación posterior al reinicio. Revisar siempre el listado de paquetes que serían eliminados y conservar OpenSSH, sudo, red, LVM, kernel y arranque. Mantener acceso a la consola del hipervisor antes de cambiar el arranque por defecto o reiniciar.
 
 Alternativa no destructiva: usar multi-user.target para evitar el arranque gráfico conservando paquetes hasta comprobar conectividad. En futuras instalaciones, desmarcar los escritorios en tasksel y elegir solo lo necesario.
 
-## 5. Validación de cierre (pendiente)
+## 5. Validación de cierre y seguimiento
 
 - [x] Instalación del sistema base.
 - [x] Inicio de sesión en Debian.
 - [x] Servicio SSH instalado; acceso remoto confirmado por el usuario.
-- [ ] Comprobar objetivo de arranque y ausencia de DE activo.
-- [ ] Verificar paquetes eliminados, conectividad y SSH después de reiniciar.
-- [ ] Exportar las definiciones XML del host y validar una copia independiente.
+- [x] Retirada del escritorio y trabajo por consola confirmados por el usuario.
+- [ ] Registrar el objetivo de arranque con `systemctl get-default` y comprobar servicios fallidos con `systemctl --failed`.
+- [ ] Confirmar conectividad y SSH tras el próximo reinicio controlado.
+- [ ] Exportar las definiciones XML del host y validar una copia independiente (seguimiento de continuidad; no se presume realizada).
+
+El objetivo operativo de la fase está cumplido; las comprobaciones pendientes se conservan explícitamente sin impedir el inicio de actividades de lectura de la fase 02.
 
 ## Preguntas
 

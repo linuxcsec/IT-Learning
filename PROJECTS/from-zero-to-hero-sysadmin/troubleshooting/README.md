@@ -7,7 +7,7 @@
 | INC-003 | virsh sin sudo: Permission denied | El grupo libvirt figuraba en la base de grupos pero no en la sesión; newgrp permitió el acceso | Resuelta |
 | INC-004 | Error de validación de fstab | Literal UID en lugar de UUID; montaje comprobado después de corregirlo | Resuelta |
 | INC-005 | Pool activo pero SSD no montado | findmnt y journal confirmaron ausencia de montaje; hubo desconexiones USB y errores de E/S. Tras intervención y cambio de cable, contenido visible y montaje operativo | Cerrada operacionalmente a petición del usuario; respaldo y estabilidad a largo plazo sin confirmar |
-| INC-006 | Instalación de Debian con entorno gráfico no deseado | Se detectaron paquetes KDE/SDDM/X.Org; se simuló su retirada para no romper red o acceso SSH | En curso: comprobar purga y arranque |
+| INC-006 | Instalación de Debian con entorno gráfico no deseado | Se detectaron paquetes KDE/SDDM/X.Org; se simuló su retirada y el usuario confirmó entorno sin escritorio y acceso SSH operativo | Resuelta operacionalmente; comprobación tras reinicio pendiente |
 
 Las incidencias INC-001 a INC-005 forman parte de [Fase 00](../docs/00-infraestructura.md) e INC-006 de [Fase 01](../docs/01-instalacion-debian.md).
 
