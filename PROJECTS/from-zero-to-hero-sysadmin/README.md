@@ -16,7 +16,7 @@ Proyecto de aprendizaje a largo plazo para construir, desde cero y sin prisas, u
 - [Roadmap y estado de las fases](ROADMAP.md)
 - [Fase 00 — Infraestructura y virtualización](docs/00-infraestructura.md)
 - [Fase 01 — Despliegue de Debian](docs/01-instalacion-debian.md)
-- [Fase 02 — Fundamentos Linux (preparación)](docs/02-fundamentos-linux.md)
+- [Fase 02 — Fundamentos Linux (en curso)](docs/02-fundamentos-linux.md)
 - [Conceptos rescatados de lab1](docs/migracion-lab1.md)
 - [Plantilla de fase](docs/PLANTILLA-FASE.md)
 - [Incidencias](troubleshooting/README.md)
@@ -26,6 +26,10 @@ Proyecto de aprendizaje a largo plazo para construir, desde cero y sin prisas, u
 
 Cada avance incluye objetivo, explicación, alternativas, comandos y pruebas, preguntas de comprensión y referencias. Los archivos de las fases futuras se incorporarán conforme se desarrollen; el roadmap no acredita su ejecución. Las configuraciones de ejemplo se separan de los resultados observados.
 
-Se usa un laboratorio propio, aislado cuando corresponda; no se publican credenciales ni datos de los equipos personales. Los cambios de red y almacenamiento requieren comprobación previa y un mecanismo de recuperación.
+Se usa un laboratorio propio, aislado cuando corresponda. Los cambios de red y almacenamiento requieren comprobación previa y un mecanismo de recuperación.
+
+### Política de publicación de evidencias
+
+El repositorio es público. Se autorizó publicar resultados técnicos anonimizados de las prácticas; se priorizan explicaciones, comandos, valores aproximados de la VM y diagramas genéricos. Nunca publicar contraseñas de ningún tipo, tokens, claves privadas, IP públicas, direcciones MAC, nombres de usuario personales ni identificadores únicos de equipos. Omitir revisiones exactas y otros detalles de configuración cuando no aporten valor didáctico. No publicar capturas o logs originales sin revisión y anonimización.
 
 Para las competencias de seguridad, véase también el [itinerario Cybersecurity](../../cybersec/README.md).

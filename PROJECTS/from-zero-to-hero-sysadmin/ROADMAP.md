@@ -8,7 +8,7 @@ Estado inicial reconstruido de las sesiones del proyecto. **Hecho** significa qu
 | --- | --- | --- |
 | 00 | [Infraestructura, KVM, libvirt, NAT, montaje persistente, pool, ISO y firma](docs/00-infraestructura.md) | Base operativa verificada; recuperación aún por validar |
 | 01 | [Instalación Debian, LVM, consola, sudo y SSH](docs/01-instalacion-debian.md) | Completada operacionalmente: consola y SSH confirmados; reinicio y copia independiente por verificar |
-| 02 | [Linux: jerarquía, ficheros, permisos, procesos, paquetes, shell y logs](docs/02-fundamentos-linux.md) | En curso: inventario inicial |
+| 02 | [Linux: jerarquía, ficheros, permisos, procesos, paquetes, shell y logs](docs/02-fundamentos-linux.md) | En curso: identificación del sistema e inventario de recursos completados |
 | 03 | Redes: TCP/IP, subnetting, encaminamiento, ARP, TCP/UDP, NAT, DNS en cliente y diagnóstico por capas | Pendiente |
 | 04 | Administración remota: SSH, claves, ssh-agent, SCP/SFTP, rsync y tmux; consola de emergencia | Pendiente |
 | 05 | systemd: unidades, servicios, sockets, timers, dependencias, journal y verificación | Pendiente |

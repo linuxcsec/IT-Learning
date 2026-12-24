@@ -471,9 +471,9 @@ No hay confirmación de todas las salidas o de cada comando final ejecutado. Se 
 
 ### Seguimiento sin cerrar todavía
 
-- [ ] Registrar `systemctl get-default` (normalmente multi-user.target en este diseño).
-- [ ] Revisar `systemctl --failed` y el estado de SSH.
-- [ ] Registrar conectividad y SSH tras el próximo reinicio controlado.
+- [x] Registrar `systemctl get-default`: `multi-user.target`.
+- [x] Revisar `systemctl --failed`: ninguna unidad fallida en la comprobación.
+- [ ] Confirmar una conexión SSH desde el host tras un arranque. Se observó un tiempo de actividad muy breve en la revisión, pero no se identificó si la comprobación se realizó desde consola o SSH.
 - [ ] Exportar las definiciones de libvirt y validar una copia independiente y restauración.
 
 La fase está completada operacionalmente; estas comprobaciones permanecen visibles y el inicio de la fase 02 no las elimina.
