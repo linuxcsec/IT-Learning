@@ -1,6 +1,6 @@
 # Fase 02 — Fundamentos de administración Linux
 
-**Estado:** en curso. Inventario básico del sistema y recursos completado. SRV01 funciona sin escritorio y con acceso SSH confirmado previamente; su reconexión por SSH tras un arranque y la copia independiente aún quedan como seguimiento.
+**Estado:** en curso. Inventario básico del sistema y recursos, jerarquía FHS y navegación completados. SRV01 funciona sin escritorio y con acceso SSH confirmado previamente; su reconexión por SSH tras un arranque y la copia independiente aún quedan como seguimiento.
 
 ## Objetivos
 
@@ -98,9 +98,88 @@ Durante la práctica se ejecutó df -h sin restringirlo a la raíz; ambas varian
 
 **Estado:** sesión completada; resultados técnicos resumidos y anonimizados, sin publicar capturas originales.
 
-## Próxima sesión — Jerarquía de directorios (FHS)
+## Sesión 03 — Jerarquía de directorios (FHS)
 
-Pendiente. Se estudiarán rutas absolutas y relativas, propósito de /etc, /var, /home, /srv y /tmp y navegación segura desde consola.
+### Objetivo
+
+Comprender cómo se organiza un sistema Linux para localizar configuraciones, aplicaciones, datos de servicios, logs y dispositivos. FHS describe convenciones de organización; no obliga a que toda aplicación almacene sus datos en el mismo sitio.
+
+### Conceptos
+
+| Ruta | Función |
+| --- | --- |
+| / | Raíz de toda la jerarquía visible; los demás sistemas de archivos se incorporan mediante montajes. |
+| /root | Directorio personal de la cuenta root; no es la raíz del sistema. |
+| /home | Directorios personales de usuarios ordinarios. |
+| /etc | Configuración del equipo y de muchos servicios, por ejemplo /etc/fstab o /etc/ssh. |
+| /var | Datos que cambian durante la operación (logs en /var/log, colas, cachés y estado persistente en /var/lib). |
+| /srv | Datos de los servicios proporcionados por el sistema. En el host se eligió /srv/virtualization como ubicación administrada y estable del laboratorio; no es una ruta obligatoria para libvirt. |
+| /tmp | Archivos temporales; pueden ser eliminados según la política del sistema. No almacenar allí información que deba persistir. |
+| /usr | Programas, bibliotecas y otros recursos del sistema instalados. |
+| /boot | Archivos necesarios para el arranque. |
+| /dev | Nodos que representan dispositivos, incluidos discos virtuales. |
+| /proc y /sys | Interfaces de sistemas de archivos virtuales para consultar procesos, kernel y dispositivos. |
+| /run | Estado de ejecución, por lo general volátil. |
+| /mnt y /media | Ubicaciones habituales de montajes temporales y medios removibles, respectivamente. |
+
+### Práctica (invitado)
+
+```bash
+pwd
+ls /
+ls -ld / /root /home /etc /var /srv /tmp /usr
+cd /etc
+pwd
+cd ..
+pwd
+cd ~
+pwd
+```
+
+- pwd informa de la ubicación actual; ls / muestra las entradas de la raíz.
+- ls -ld consulta la entrada del directorio en sí, no sus contenidos. Con -l informa de tipo, permisos, propietario, grupo y otros metadatos.
+- Una ruta absoluta empieza en /, y una relativa se interpreta desde el directorio actual. El componente . se refiere al propio directorio, .. al padre y ~ se expande en la shell al directorio personal del usuario.
+
+### Resultados observados (anonimizados)
+
+El listado de la raíz de Debian incluyó las rutas esperadas: bin, boot, dev, etc, home, lib, lib64, lost+found, media, mnt, opt, proc, root, run, sbin, srv, sys, tmp, usr y var, además de entradas relacionadas con el kernel y el initramfs. La prueba de navegación confirmó que cd /etc lleva a /etc, cd .. vuelve a / y cd ~ lleva al directorio personal; se omite el nombre concreto de la cuenta.
+
+| Directorios consultados | Modo simbólico observado | Modo octal | Interpretación |
+| --- | --- | --- | --- |
+| /, /etc, /home, /srv, /usr, /var | drwxr-xr-x | 755 | Propietario con lectura, escritura y acceso; grupo y otros con lectura y acceso. |
+| /root | drwx------ | 700 | Acceso reservado al propietario según sus permisos ordinarios. |
+| /tmp | drwxrwxrwt | 1777 | Lectura, escritura y acceso para todos, con sticky bit que limita la eliminación o renombrado de entradas por otros usuarios. |
+
+Los directorios consultados pertenecían a root:root. El primer carácter d indica directorio; los permisos se estudiarán en la sesión siguiente. No se modificaron archivos del sistema ni permisos.
+
+### Revisión de comprensión
+
+1. Correcto: / es la raíz de la jerarquía; /root es el directorio personal de root.
+2. Los logs suelen consultarse en /var/log y la configuración en /etc. Responder únicamente /var identifica la parte de los registros, no la de la configuración. Algunos servicios registran en el journal de systemd.
+3. Correcto: /tmp no garantiza persistencia. /srv está destinado a datos de servicios; se eligió una ruta estable bajo /srv en el host para organizar el laboratorio, con el montaje persistente configurado en la fase 00.
+
+**Alternativa de consulta:** man 7 hier. Referencias: [FHS 3.0](https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html) y [hier(7), Debian](https://manpages.debian.org/trixie/manpages/hier.7.en.html).
+
+**Estado:** sesión completada.
+
+## Sesión 04 — Permisos y propietarios (en curso)
+
+### Práctica inicial: interpretar y cambiar permisos de archivos propios
+
+Crear un directorio de prueba dentro del directorio personal, sin sudo. Si el directorio y el archivo ya existen, elegir nombres nuevos para no modificar trabajo anterior.
+
+```bash
+mkdir -p ~/sysadmin-lab/permisos
+cd ~/sysadmin-lab/permisos
+touch practica.txt
+ls -ld .
+ls -l practica.txt
+chmod 640 practica.txt
+ls -l practica.txt
+stat -c '%A %a %n' practica.txt
+```
+
+Observar antes y después, distinguir propietario, grupo y otros y explicar los valores numéricos 4 (lectura), 2 (escritura), 1 (ejecución). En directorios, ejecución permite atravesar la ruta; no cambiar permisos de directorios del sistema. Resultados pendientes.
 
 ## Alternativas a comparar
 
