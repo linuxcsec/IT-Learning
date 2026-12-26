@@ -316,11 +316,39 @@ Los paréntesis crean una subshell. Al finalizar, la terminal conserva su direct
 
 **Cómo interpretar la salida**
 
-Comparar las dos lecturas de `equipo.txt`. Con los permisos habituales de creación, sin ACL predeterminadas ni bits especiales heredados, se espera `664` en ambas. Al crear con `0077`, se espera `600` para `privado.txt` y `700` para `borradores`. El permiso de ejecución en el directorio permite atravesarlo. El archivo ordinario se creó sin solicitar ejecución.
+Comparar las dos lecturas de `equipo.txt`. Con los permisos habituales de creación, sin ACL predeterminadas ni bits especiales heredados, se espera `664` en ambas. Al crear con `0077`, se espera `600` para `privado.txt` y `700` para `borradores`. El permiso de ejecución en el directorio permite atravesarlo. Al crear un archivo nuevo, `touch` solicita normalmente `666`, mientras que `mkdir` solicita `777` para un directorio. La máscara `0077` deja intactos los permisos solicitados para el propietario. La extensión del nombre es irrelevante. Por ejemplo, `touch privado` y `touch privado.txt` solicitan los mismos permisos al crear archivos nuevos.
 
 La primera y la última consulta de `umask` deberían coincidir. Los modos previstos sirven de referencia para interpretar la salida de la VM. Que una máscara reproduzca un modo observado anteriormente no demuestra cuál se usó en aquella sesión.
 
 Referencia adicional [Bash en Debian, agrupación de órdenes y subshells](https://manpages.debian.org/trixie/bash/bash.1.en.html).
+
+## Sesión 05 — Usuarios y grupos
+
+### Consultar los grupos de la sesión
+
+En la práctica de SGID, el directorio compartido y el usuario tenían el mismo grupo. Por eso, ver ese grupo en el informe también sería compatible con la creación habitual de un archivo. Para distinguir los dos casos interesa usar un grupo de departamento diferente del grupo efectivo de la sesión.
+
+El departamento ficticio se llamará `lab-soporte`. Antes de crearlo, comprobar si el sistema ya conoce ese nombre. Ejecutar en SRV01 con el usuario habitual, sin `sudo`.
+
+```bash
+id -gn
+id -Gn
+getent group lab-soporte
+echo $?
+```
+
+| Comando | Qué permite comprobar |
+| --- | --- |
+| `id -gn` | El nombre del grupo efectivo, que al iniciar sesión normalmente coincide con el grupo principal de la cuenta. |
+| `id -Gn` | Los nombres de todos los grupos de la sesión, incluidos los suplementarios. |
+| `getent group lab-soporte` | Si el sistema reconoce el nombre del grupo a través de sus fuentes de datos configuradas. |
+| `echo $?` | El código de salida del último comando. Ejecutarlo justo después de `getent`. |
+
+Si aparece una entrada y el código es `0`, el grupo ya existe. Si la consulta no muestra ninguna entrada y devuelve `2`, el sistema no encontró ese nombre. Ante otro código, revisar el mensaje antes de continuar.
+
+Consultar `/etc/group` directamente sirve para examinar los grupos locales. Con `getent` también se pueden consultar otras fuentes de identidad configuradas en el sistema. Que un grupo exista y que forme parte de la sesión actual son dos cuestiones distintas.
+
+Referencias de Debian · [id(1)](https://manpages.debian.org/trixie/coreutils/id.1.en.html) y [getent(1)](https://manpages.debian.org/trixie/manpages/getent.1.en.html).
 
 ## Alternativas a comparar
 
