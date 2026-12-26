@@ -257,6 +257,35 @@ Como alternativa, usar `ls -l /usr/bin/passwd /usr/bin/ls`. Con stat se ven junt
 
 Referencias de Debian: [execve(2)](https://manpages.debian.org/trixie/manpages-dev/execve.2.en.html), [passwd(1)](https://manpages.debian.org/trixie/passwd/passwd.1.en.html) y [credentials(7)](https://manpages.debian.org/trixie/manpages/credentials.7.en.html).
 
+#### Repaso de identidad efectiva
+
+Si un binario con modo `4755` pertenece a la cuenta ficticia `contabilidad` y el sistema aplica SUID, su proceso adquiere el UID efectivo de esa cuenta. El usuario real sigue siendo quien lo lanzó. El bit SUID por sí solo no concede privilegios de root. Este ejemplo se resolvió correctamente. La comprobación de los dos binarios en la VM sigue pendiente.
+
+### umask y permisos iniciales
+
+¿Por qué apareció `informe.txt` con modo `664` dentro de un directorio con SGID? El SGID de ese directorio explica qué grupo reciben las nuevas entradas. Para entender su modo inicial hay que examinar los permisos que pidió el programa al crear cada entrada y qué permisos descartó la máscara del proceso.
+
+En ausencia de una ACL predeterminada en el directorio padre, la máscara elimina los bits que tenga marcados de los permisos solicitados. Solo puede quitar permisos. El cálculo es una operación sobre bits (`modo solicitado & ~umask`). Los archivos existentes conservan su modo al cambiar la máscara.
+
+| Creación habitual | Permisos solicitados | Máscara de ejemplo | Resultado |
+| --- | --- | --- | --- |
+| Archivo nuevo con `touch` | `666` | `0002` | `664` (rw-rw-r--) |
+| Directorio nuevo con `mkdir` | `777` | `0002` | `775` (rwxrwxr-x), sin contar bits especiales |
+
+El último 2 de la máscara retira la escritura a otros. El modo observado en el archivo es compatible con esa máscara, pero no permite reconstruirla con certeza.
+
+#### Práctica de consulta en la VM
+
+```bash
+umask
+umask -S
+stat -c '%A %a %n' ~/sysadmin-lab/permisos/compartido/informe.txt
+```
+
+La primera consulta muestra la máscara de la shell actual en octal. La segunda muestra los permisos que deja pasar en formato simbólico. La última consulta comprueba el modo actual del archivo. Ninguna cambia los permisos. **Pendiente** comparar ambas salidas de la máscara y razonar qué ocurriría con una máscara `0022` al crear un archivo con modo solicitado `666`.
+
+Referencia de Debian [umask(2)](https://manpages.debian.org/trixie/manpages-dev/umask.2.en.html).
+
 ## Alternativas a comparar
 
 Bash y otras shells; nano, vim o editor remoto; ps/top/htop; lectura manual de logs frente a journalctl; terminales múltiples frente a tmux (fase 04).
