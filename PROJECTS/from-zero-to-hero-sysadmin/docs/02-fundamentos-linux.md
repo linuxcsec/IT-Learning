@@ -1,7 +1,5 @@
 # Fase 02 — Fundamentos de administración Linux
 
-**Estado:** en curso. Inventario básico del sistema y recursos, jerarquía FHS y navegación completados. SRV01 funciona sin escritorio y con acceso SSH confirmado previamente; su reconexión por SSH tras un arranque y la copia independiente aún quedan como seguimiento.
-
 ## Objetivos
 
 - Distinguir kernel, espacio de usuario, shell y sistema de archivos.
@@ -40,8 +38,6 @@ systemctl --failed
 | `uptime` | Arranque muy reciente; carga media 0.00 / 0.00 / 0.00 | No se observó carga significativa en ese instante. No es un porcentaje de CPU. |
 | `systemctl get-default` | `multi-user.target` | Objetivo de arranque predeterminado sin escritorio gráfico. |
 | `systemctl --failed` | 0 unidades fallidas | No había unidades en estado fallido en ese instante; no prueba por sí solo la disponibilidad de todos los servicios. |
-
-**Conclusión:** inventario básico completado. Se verificaron el objetivo de arranque y la ausencia de unidades fallidas de la fase 01. Sigue pendiente confirmar SSH tras el arranque y una copia independiente.
 
 Preguntas: ¿qué diferencia hay entre Debian y el kernel Linux? ¿Qué diferencia hay entre un servicio inactivo y uno fallido?
 
@@ -95,8 +91,6 @@ Durante la práctica se ejecutó df -h sin restringirlo a la raíz; ambas varian
 - `cat /proc/meminfo` ofrece un inventario más detallado de memoria.
 - `findmnt /` identifica el origen y tipo del sistema de archivos raíz.
 - `du -h` permite estudiar el espacio ocupado por ficheros/directorios, frente a df que consulta el sistema de archivos completo.
-
-**Estado:** sesión completada; resultados técnicos resumidos y anonimizados, sin publicar capturas originales.
 
 ## Sesión 03 — Jerarquía de directorios (FHS)
 
@@ -160,9 +154,7 @@ Los directorios consultados pertenecían a root:root. El primer carácter d indi
 
 **Alternativa de consulta:** man 7 hier. Referencias: [FHS 3.0](https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html) y [hier(7), Debian](https://manpages.debian.org/trixie/manpages/hier.7.en.html).
 
-**Estado:** sesión completada.
-
-## Sesión 04 — Permisos y propietarios (en curso)
+## Sesión 04 — Permisos y propietarios
 
 ### Práctica inicial: interpretar y cambiar permisos de archivos propios
 
@@ -179,11 +171,11 @@ ls -l practica.txt
 stat -c '%A %a %n' practica.txt
 ```
 
-Observar antes y después, distinguir propietario, grupo y otros y explicar los valores numéricos 4 (lectura), 2 (escritura), 1 (ejecución). En directorios, ejecución permite atravesar la ruta; no cambiar permisos de directorios del sistema. Resultados pendientes.
+Observar antes y después, distinguir propietario, grupo y otros y explicar los valores numéricos 4 (lectura), 2 (escritura), 1 (ejecución). En directorios, ejecución permite atravesar la ruta; no cambiar permisos de directorios del sistema.
 
 ### Permisos básicos y propiedad: correcciones de comprensión
 
-El usuario interpretó correctamente 640: el propietario puede leer y escribir; el grupo tiene solo lectura; otros no tienen permisos. Con 644, un usuario ordinario que pueda atravesar el directorio podrá leer un archivo de root, aunque no modificar su contenido mediante los permisos ordinarios. No se recibió la salida de practica.txt; esa comprobación queda pendiente.
+El usuario interpretó correctamente 640: el propietario puede leer y escribir; el grupo tiene solo lectura; otros no tienen permisos. Con 644, un usuario ordinario que pueda atravesar el directorio podrá leer un archivo de root, aunque no modificar su contenido mediante los permisos ordinarios.
 
 Permisos en un directorio: r permite listar nombres, x atravesar la ruta y w (normalmente junto con x) crear, renombrar o eliminar entradas. Los permisos de un archivo se comprueban además de los de sus directorios padre. /root tiene 700 para proteger el directorio personal del administrador; no significa que todos los archivos del sistema pertenezcan a root o tengan 700. Por ejemplo, /etc pertenece a root y presenta 755.
 
@@ -225,7 +217,7 @@ chmod g+s compartido
 stat -c '%A %a %n' compartido
 ```
 
-Resultado esperado: 770 y 2770, respectivamente. Esta verificación adicional queda pendiente. No cambiar permisos de directorios del sistema.
+Resultado esperado: 770 y 2770, respectivamente. No cambiar permisos de directorios del sistema.
 
 Fuente: [chmod(1), manual de Debian](https://manpages.debian.org/trixie/coreutils/chmod.1.en.html).
 
@@ -253,13 +245,13 @@ Como alternativa, usar `ls -l /usr/bin/passwd /usr/bin/ls`. Con stat se ven junt
 | `-rwxr-xr-x` | 755 | El binario tiene permiso de ejecución y carece de SUID. |
 | `drwxrws---` | 2770 | La s en el bloque del grupo indica SGID. En el directorio de prácticas determina el grupo de las nuevas entradas. |
 
-**Comprobación pendiente en SRV01.** Identificar qué ejecutable tiene SUID y explicar por qué dos binarios del mismo propietario pueden ejecutarse con identidades efectivas distintas. No modificar los binarios.
+Identificar qué ejecutable tiene SUID y explicar por qué dos binarios del mismo propietario pueden ejecutarse con identidades efectivas distintas. No modificar los binarios.
 
 Referencias de Debian: [execve(2)](https://manpages.debian.org/trixie/manpages-dev/execve.2.en.html), [passwd(1)](https://manpages.debian.org/trixie/passwd/passwd.1.en.html) y [credentials(7)](https://manpages.debian.org/trixie/manpages/credentials.7.en.html).
 
 #### Repaso de identidad efectiva
 
-Si un binario con modo `4755` pertenece a la cuenta ficticia `contabilidad` y el sistema aplica SUID, su proceso adquiere el UID efectivo de esa cuenta. El usuario real sigue siendo quien lo lanzó. El bit SUID por sí solo no concede privilegios de root. Este ejemplo se resolvió correctamente. La comprobación de los dos binarios en la VM sigue pendiente.
+Si un binario con modo `4755` pertenece a la cuenta ficticia `contabilidad` y el sistema aplica SUID, su proceso adquiere el UID efectivo de esa cuenta. El usuario real sigue siendo quien lo lanzó. El bit SUID por sí solo no concede privilegios de root.
 
 ### umask y permisos iniciales
 
@@ -282,20 +274,21 @@ umask -S
 stat -c '%A %a %n' ~/sysadmin-lab/permisos/compartido/informe.txt
 ```
 
-La primera consulta muestra la máscara de la shell actual en octal. La segunda muestra los permisos que deja pasar en formato simbólico. La última consulta comprueba el modo actual del archivo. Ninguna cambia los permisos. **Pendiente** comparar ambas salidas de la máscara y razonar qué ocurriría con una máscara `0022` al crear un archivo con modo solicitado `666`.
+La primera consulta muestra la máscara de la shell actual en octal. La segunda muestra los permisos que deja pasar en formato simbólico. La última consulta comprueba el modo actual del archivo. Ninguna cambia los permisos.
 
 Referencia de Debian [umask(2)](https://manpages.debian.org/trixie/manpages-dev/umask.2.en.html).
+
+#### Ejemplos de máscaras de creación
+
+En un directorio sin ACL predeterminada, con los modos habituales de creación, se obtienen estos permisos.
+
+| Máscara | Archivo nuevo solicitado con `666` | Directorio nuevo solicitado con `777` |
+| --- | --- | --- |
+| `0022` | `644` (rw-r--r--) | `755` (rwxr-xr-x) |
+| `0077` | `600` (rw-------) | `700` (rwx------) |
+
+La máscara `0077` excluye los permisos de grupo y otros en las nuevas creaciones. Los archivos que ya existían conservan sus permisos. Estos ejemplos ilustran la regla y no presuponen qué máscara utiliza la sesión de SRV01.
 
 ## Alternativas a comparar
 
 Bash y otras shells; nano, vim o editor remoto; ps/top/htop; lectura manual de logs frente a journalctl; terminales múltiples frente a tmux (fase 04).
-
-## Evidencias de cierre
-
-- [ ] Explicar las salidas de las herramientas básicas.
-- [ ] Diseñar permisos mínimos para un directorio de prueba.
-- [ ] Identificar relaciones padre/hijo y observar un proceso de prueba.
-- [ ] Localizar información útil de un servicio propio.
-- [ ] Registrar dudas, errores, correcciones y comandos realmente usados.
-
-Referencias a incorporar conforme avancemos.

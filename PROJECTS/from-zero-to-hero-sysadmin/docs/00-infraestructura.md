@@ -1,8 +1,7 @@
 # Fase 00 — Infraestructura y virtualización
 
 > **Proyecto:** From Zero to Hero — Sysadmin  
-> **Estado:** base operativa verificada. La copia independiente del SSD y una restauración de prueba siguen pendientes de confirmar.  
-> **Documentación revisada:** 20/12/2026  
+> **Documentación revisada:** 26/12/2026  
 > **Entorno:** hosts Ubuntu y laboratorio propio QEMU/KVM.
 
 ## Índice
@@ -16,7 +15,7 @@
 7. [Pool de almacenamiento y volumen QCOW2](#7-pool-de-almacenamiento-y-volumen-qcow2)
 8. [Diagnóstico de incidencias](#8-diagnóstico-de-incidencias)
 9. [Copias, portabilidad y recuperación](#9-copias-portabilidad-y-recuperación)
-10. [Validación y repaso](#10-validación-y-repaso)
+10. [Preguntas de repaso](#10-preguntas-de-repaso)
 11. [Referencias oficiales](#11-referencias-oficiales)
 
 ## 1. Objetivos y alcance
@@ -30,7 +29,6 @@ Preparar el hipervisor, almacenamiento y conectividad inicial para desplegar má
 - Los comandos de esta fase se ejecutan en el **host**.
 - Los bloques de creación y restauración son procedimientos de referencia para una instalación nueva; no deben repetirse sobre recursos que ya existen.
 - Los datos de identificación del equipo, UUID reales, direcciones personales y contraseñas no se publican.
-- Una prueba pendiente nunca se contabiliza como completada.
 
 ### Arquitectura inicial
 
@@ -412,7 +410,7 @@ QCOW2 admite asignación a demanda y metadatos de imagen. El invitado ve todo el
 | INC-002: libvirtd no inicializa QEMU | Logs: la cuenta de servicio libvirt-qemu no se encontraba; posteriormente getent/id sí la mostraban. | Se verificó la cuenta y el daemon arrancó; no se conoce con certeza la causa inicial. |
 | INC-003: Permission denied sin sudo | Socket root:libvirt; getent mostraba la cuenta, id no incluía el grupo de la nueva configuración. | newgrp libvirt permitió consultar; iniciar sesión de nuevo para el acceso habitual. |
 | INC-004: fstab inválido | findmnt detectó una etiqueta de fuente incorrecta. | Cambiar UID por UUID, verificar y montar. |
-| INC-005: pool activo y contenido ausente | lsblk veía el SSD pero findmnt no mostraba el montaje; el journal registró desmontaje y desconexiones USB. | Cambio de cable/conexión, comprobación de visibilidad y montaje funcional. Integridad y estabilidad a largo plazo pendientes. |
+| INC-005: pool activo y contenido ausente | lsblk veía el SSD pero findmnt no mostraba el montaje; el journal registró desmontaje y desconexiones USB. | Cambio de cable/conexión, comprobación de visibilidad y montaje funcional. La visibilidad de los archivos por sí sola no acredita su integridad. |
 
 ### Caso práctico: el SSD desaparece tras desconectarlo
 
@@ -450,7 +448,7 @@ Registro completo: [troubleshooting](../troubleshooting/README.md).
 
 Si se reinstala Ubuntu conservando únicamente el SSD, puede conservarse Debian, pero el nuevo libvirt no necesariamente conocerá la VM. No confundir definición con disco.
 
-### 9.2 Exportar configuración (pendiente de comprobar)
+### 9.2 Cómo exportar la configuración
 
 Exportar en una carpeta **privada** del host; después copiarla al medio de respaldo. No publicar XML completos en GitHub: pueden incluir identificadores, direcciones y rutas personales.
 
@@ -480,19 +478,7 @@ Para respaldar el disco virtual, apagar SRV01 de forma limpia, comprobar su esta
 
 No arrancar la misma imagen desde los dos hosts a la vez. Ante un fallo, no recrear ni formatear el volumen para intentar que aparezca. El objetivo es preservar y recuperar, no reparar a ciegas.
 
-## 10. Validación y repaso
-
-- [x] Soporte de virtualización y KVM comprobado.
-- [x] libvirt accesible por virsh.
-- [x] Acceso con pertenencia de grupo actualizada (en el host probado).
-- [x] NAT default y bridge identificados.
-- [x] ISO: SHA-512 y firma GPG comprobados en la sesión.
-- [x] Montaje ext4 estable configurado y operativo al último comprobar.
-- [x] Pool persistente y volumen srv01.qcow2 reconocidos.
-- [ ] Copia independiente verificada de datos, XML y elementos adicionales.
-- [ ] Prueba completa de restauración y estabilidad del SSD a largo plazo.
-
-### Preguntas de comprensión
+## 10. Preguntas de repaso
 
 1. ¿Por qué KVM, QEMU y libvirt no son lo mismo?
 2. ¿Por qué virsh puede funcionar con sudo pero no como usuario normal?

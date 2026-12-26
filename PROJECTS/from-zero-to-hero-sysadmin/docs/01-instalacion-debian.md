@@ -1,9 +1,7 @@
 # Fase 01 — Despliegue de Debian 13
 
 > **Proyecto:** From Zero to Hero — Sysadmin  
-> **Estado:** completada operacionalmente. El 16/12/2026 se confirmó que SRV01 funciona sin escritorio y con acceso por SSH.  
-> **Documentación revisada:** 20/12/2026  
-> **Seguimiento:** confirmación tras un reinicio controlado y prueba de copia/restauración independiente.
+> **Documentación revisada:** 26/12/2026
 
 ## Índice
 
@@ -15,7 +13,7 @@
 6. [Retirada del entorno gráfico](#6-retirada-del-entorno-gráfico)
 7. [Operación diaria y transferencia de archivos](#7-operación-diaria-y-transferencia-de-archivos)
 8. [Incidencias y diagnóstico](#8-incidencias-y-diagnóstico)
-9. [Validación y repaso](#9-validación-y-repaso)
+9. [Preguntas de repaso](#9-preguntas-de-repaso)
 10. [Referencias oficiales](#10-referencias-oficiales)
 
 ## 1. Objetivos y requisitos
@@ -457,28 +455,9 @@ Podemos abrir dos terminales SSH para consultar logs en una y ejecutar comandos 
 | KDE instalado involuntariamente (INC-006) | Revisar selección tasksel, paquetes, servicios y simulaciones. | El escritorio fue eliminado; confirmado funcionamiento sin DE y SSH. |
 | Duda sobre recuperación del equipo físico | El invitado reside en QCOW2, pero libvirt mantiene definiciones locales. | Procedimiento de exportación en fase 00; falta validar copia y restauración. |
 
-No hay confirmación de todas las salidas o de cada comando final ejecutado. Se documenta lo efectivamente observado y las comprobaciones recomendadas. Véase [registro de incidencias](../troubleshooting/README.md).
+Véase [registro de incidencias](../troubleshooting/README.md).
 
-## 9. Validación y repaso
-
-### Criterios operativos cumplidos
-
-- [x] Debian 13 instalado en SRV01.
-- [x] Disco virtual configurado mediante LVM guiado.
-- [x] Login local funcional.
-- [x] OpenSSH Server instalado y acceso remoto desde el host confirmado.
-- [x] Retirada del escritorio y trabajo por consola confirmados el 16/12/2026.
-
-### Seguimiento sin cerrar todavía
-
-- [x] Registrar `systemctl get-default`: `multi-user.target`.
-- [x] Revisar `systemctl --failed`: ninguna unidad fallida en la comprobación.
-- [ ] Confirmar una conexión SSH desde el host tras un arranque. Se observó un tiempo de actividad muy breve en la revisión, pero no se identificó si la comprobación se realizó desde consola o SSH.
-- [ ] Exportar las definiciones de libvirt y validar una copia independiente y restauración.
-
-La fase está completada operacionalmente; estas comprobaciones permanecen visibles y el inicio de la fase 02 no las elimina.
-
-### Preguntas de comprensión
+## 9. Preguntas de repaso
 
 1. ¿Por qué una ISO netinst y un servidor sin escritorio son elecciones adecuadas para este laboratorio?
 2. ¿Por qué el invitado ve /dev/vda y no directamente /dev/sda del host?

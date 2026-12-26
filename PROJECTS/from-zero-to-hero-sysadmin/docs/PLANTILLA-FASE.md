@@ -1,6 +1,5 @@
 # Fase NN — Título
 
-**Estado:** pendiente / en curso / completada (con evidencias)
 **Entorno:** host o VM, sistema, versión y rol
 **Fecha:** cuando se realice
 
@@ -18,7 +17,7 @@ Para cada comando: dónde ejecutarlo, qué hace, por qué lo usamos y qué esper
 
 ## Comprobaciones y resultados
 
-- [ ] Prueba y resultado real, sin secretos.
+Explicar cómo comprobar el resultado e interpretar la salida. Distinguir los ejemplos de las observaciones reales y anonimizar los datos.
 
 ## Incidencias y recuperación
 
