@@ -378,6 +378,30 @@ Tras crear el grupo se espera que `getent` devuelva `0`. La creación por sí so
 
 Referencias de Debian · [addgroup(8)](https://manpages.debian.org/trixie/adduser/addgroup.8.en.html) y [group(5)](https://manpages.debian.org/trixie/manpages/group.5.en.html).
 
+### Relacionar un archivo con su grupo
+
+En SRV01, Debian asignó el GID `1001` a `lab-soporte`. El grupo no apareció en `id -Gn` después del alta. La orden `addgroup lab-soporte` crea el grupo sin añadir miembros. Usar `sudo` permite ejecutar la orden con privilegios de administración. Ejecutarla directamente como `root` tendría el mismo resultado para la pertenencia al grupo.
+
+El inodo de un archivo guarda el GID del grupo propietario. Herramientas como `stat` pueden consultar qué nombre corresponde a ese número. Si un archivo pertenece al GID `1001`, se pueden distinguir tres casos.
+
+| Operación hipotética | Qué ocurre con el archivo |
+| --- | --- |
+| Renombrar el grupo y conservar el GID | El archivo sigue asociado al mismo grupo y las consultas por nombre muestran el nombre nuevo. |
+| Eliminar el grupo | El archivo conserva el GID. Si el sistema ya no encuentra ese número, `ls -l` muestra el número en lugar del nombre. |
+| Reutilizar ese GID para otro grupo | A los miembros del nuevo grupo se les podrían aplicar los permisos de grupo del archivo antiguo. Conviene revisar la propiedad de los archivos antes de reutilizar un GID. |
+
+Para comprobar la relación entre nombres y números, consultar el grupo de soporte por las dos vías y examinar el informe de la práctica de SGID. Ejecutar sin `sudo`.
+
+```bash
+getent group lab-soporte
+getent group 1001
+stat -c 'Archivo=%n Grupo=%G GID=%g' ~/sysadmin-lab/permisos/compartido/informe.txt
+```
+
+Las dos primeras consultas deberían devolver la misma entrada en esta VM. En la tercera, `%G` muestra el nombre del grupo del archivo y `%g` su número. El informe se creó antes de dar de alta a soporte. Crear el grupo no modifica el GID del informe. Para averiguar el nombre asociado al número que muestra `stat`, repetir la segunda consulta con ese número.
+
+Referencias de Debian · [inode(7)](https://manpages.debian.org/trixie/manpages/inode.7.en.html), [stat(1)](https://manpages.debian.org/trixie/coreutils/stat.1.en.html), [groupmod(8)](https://manpages.debian.org/trixie/passwd/groupmod.8.en.html) y [groupdel(8)](https://manpages.debian.org/trixie/passwd/groupdel.8.en.html).
+
 ## Alternativas a comparar
 
 Bash y otras shells; nano, vim o editor remoto; ps/top/htop; lectura manual de logs frente a journalctl; terminales múltiples frente a tmux (fase 04).
