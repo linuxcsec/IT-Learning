@@ -289,6 +289,39 @@ En un directorio sin ACL predeterminada, con los modos habituales de creación, 
 
 La máscara `0077` excluye los permisos de grupo y otros en las nuevas creaciones. Los archivos que ya existían conservan sus permisos. Estos ejemplos ilustran la regla y no presuponen qué máscara utiliza la sesión de SRV01.
 
+#### Práctica de cierre de umask en SRV01
+
+El objetivo es reproducir el modo `664` observado en `informe.txt` y comprobar si el mismo archivo cambia al ajustar la máscara. Ejecutar el bloque completo con Bash, sin sudo. El directorio de prueba debe ser nuevo para que `touch` cree los archivos desde cero.
+
+```bash
+umask
+(
+  cd ~/sysadmin-lab/permisos || exit 1
+  mkdir prueba-umask || exit 1
+  cd prueba-umask || exit 1
+
+  umask 0002
+  touch equipo.txt
+  stat -c '%a %A %n' equipo.txt
+
+  umask 0077
+  touch privado.txt
+  mkdir borradores
+  stat -c '%a %A %n' equipo.txt privado.txt borradores
+)
+umask
+```
+
+Los paréntesis crean una subshell. Al finalizar, la terminal conserva su directorio y máscara originales. Los archivos creados permanecen en el disco. Si falla la preparación, `|| exit 1` detiene la subshell. Para repetir la práctica, elegir otro nombre de directorio en ambas líneas que usan `prueba-umask`.
+
+**Cómo interpretar la salida**
+
+Comparar las dos lecturas de `equipo.txt`. Con los permisos habituales de creación, sin ACL predeterminadas ni bits especiales heredados, se espera `664` en ambas. Al crear con `0077`, se espera `600` para `privado.txt` y `700` para `borradores`. El permiso de ejecución en el directorio permite atravesarlo. El archivo ordinario se creó sin solicitar ejecución.
+
+La primera y la última consulta de `umask` deberían coincidir. Los modos previstos sirven de referencia para interpretar la salida de la VM. Que una máscara reproduzca un modo observado anteriormente no demuestra cuál se usó en aquella sesión.
+
+Referencia adicional [Bash en Debian, agrupación de órdenes y subshells](https://manpages.debian.org/trixie/bash/bash.1.en.html).
+
 ## Alternativas a comparar
 
 Bash y otras shells; nano, vim o editor remoto; ps/top/htop; lectura manual de logs frente a journalctl; terminales múltiples frente a tmux (fase 04).
