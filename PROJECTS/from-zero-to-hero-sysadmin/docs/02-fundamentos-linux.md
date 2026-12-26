@@ -350,6 +350,34 @@ Consultar `/etc/group` directamente sirve para examinar los grupos locales. Con 
 
 Referencias de Debian · [id(1)](https://manpages.debian.org/trixie/coreutils/id.1.en.html) y [getent(1)](https://manpages.debian.org/trixie/manpages/getent.1.en.html).
 
+### Crear el grupo de soporte
+
+En la consulta inicial de SRV01, el grupo efectivo figuraba en la lista de grupos de la sesión. La búsqueda de `lab-soporte` devolvió `2`, por lo que el sistema no encontró ese nombre.
+
+Para una colaboración temporal conviene conservar el grupo principal y elegir un grupo suplementario con los permisos mínimos necesarios. Por ejemplo, si el técnico solo necesita consultar informes, revisar el grupo propietario y los permisos de la carpeta y de los informes con `ls -ld` y `ls -l`. Darle acceso a todo el departamento podría permitirle modificar documentos ajenos a su tarea. Planificar también cuándo retirar la pertenencia al grupo y renovar las sesiones afectadas.
+
+En Debian, crear el grupo local una sola vez si la consulta previa confirma que el nombre está libre.
+
+```bash
+sudo addgroup lab-soporte
+```
+
+Si la cuenta carece de permisos para usar `sudo`, entrar con `su -` en la VM, ejecutar `addgroup lab-soporte` como administrador y volver a la cuenta habitual con `exit`.
+
+Desde la cuenta habitual, comparar el registro del grupo con los grupos de la sesión.
+
+```bash
+getent group lab-soporte
+echo $?
+id -Gn
+```
+
+Una salida de ejemplo sería `lab-soporte:x:1001:`. El tercer campo es el identificador numérico del grupo (GID), que Debian asigna automáticamente y puede variar. El último campo vacío indica que no hay miembros enumerados explícitamente en esa entrada. Las cuentas que tienen el grupo como principal pueden no figurar ahí.
+
+Tras crear el grupo se espera que `getent` devuelva `0`. La creación por sí sola no incorpora al usuario que ejecutó la orden. Por eso es normal que `lab-soporte` siga sin aparecer en `id -Gn`.
+
+Referencias de Debian · [addgroup(8)](https://manpages.debian.org/trixie/adduser/addgroup.8.en.html) y [group(5)](https://manpages.debian.org/trixie/manpages/group.5.en.html).
+
 ## Alternativas a comparar
 
 Bash y otras shells; nano, vim o editor remoto; ps/top/htop; lectura manual de logs frente a journalctl; terminales múltiples frente a tmux (fase 04).
