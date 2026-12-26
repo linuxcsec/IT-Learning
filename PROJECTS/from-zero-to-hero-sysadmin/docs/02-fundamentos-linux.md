@@ -231,7 +231,31 @@ Fuente: [chmod(1), manual de Debian](https://manpages.debian.org/trixie/coreutil
 
 ### SUID
 
-Siguiente concepto: diferencia entre propietario del fichero e identidad efectiva del proceso. Trabajar con inspección de permisos de programas legítimos, sin modificar ejecutables privilegiados. Pendiente.
+¿Cómo puede una cuenta ordinaria cambiar su propia contraseña sin tener permiso para editar directamente la base de credenciales del sistema?
+
+En Linux, al ejecutar un binario con SUID (Set User ID, valor octal 4000), el proceso normalmente adopta como UID efectivo el del propietario del ejecutable. El UID real sigue identificando al usuario que lo inició en esta práctica. La shell desde la que se lanzó conserva su identidad. El sistema puede impedir el cambio de identidad, por ejemplo, en un montaje con la opción `nosuid`.
+
+Un ejemplo habitual es `/usr/bin/passwd`. Cuando pertenece a root y se aplica SUID, el programa puede realizar operaciones privilegiadas. La lógica de passwd y la política de autenticación controlan qué cambios están permitidos. Un usuario ordinario solo puede cambiar su propia contraseña.
+
+#### Práctica de lectura en SRV01
+
+Desde la cuenta normal, consultar los metadatos de dos ejecutables. Estos comandos no ejecutan passwd ni modifican permisos.
+
+```bash
+stat -c '%A %a %U %n' /usr/bin/passwd /usr/bin/ls
+```
+
+Como alternativa, usar `ls -l /usr/bin/passwd /usr/bin/ls`. Con stat se ven juntos el modo simbólico, el octal, el propietario y la ruta.
+
+| Ejemplo orientativo | Modo | Interpretación |
+| --- | --- | --- |
+| `-rwsr-xr-x` | 4755 | La s en el bloque del propietario indica SUID y ejecución para el propietario. |
+| `-rwxr-xr-x` | 755 | El binario tiene permiso de ejecución y carece de SUID. |
+| `drwxrws---` | 2770 | La s en el bloque del grupo indica SGID. En el directorio de prácticas determina el grupo de las nuevas entradas. |
+
+**Comprobación pendiente en SRV01.** Identificar qué ejecutable tiene SUID y explicar por qué dos binarios del mismo propietario pueden ejecutarse con identidades efectivas distintas. No modificar los binarios.
+
+Referencias de Debian: [execve(2)](https://manpages.debian.org/trixie/manpages-dev/execve.2.en.html), [passwd(1)](https://manpages.debian.org/trixie/passwd/passwd.1.en.html) y [credentials(7)](https://manpages.debian.org/trixie/manpages/credentials.7.en.html).
 
 ## Alternativas a comparar
 
