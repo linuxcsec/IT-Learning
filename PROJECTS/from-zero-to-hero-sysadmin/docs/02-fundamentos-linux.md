@@ -181,6 +181,58 @@ stat -c '%A %a %n' practica.txt
 
 Observar antes y después, distinguir propietario, grupo y otros y explicar los valores numéricos 4 (lectura), 2 (escritura), 1 (ejecución). En directorios, ejecución permite atravesar la ruta; no cambiar permisos de directorios del sistema. Resultados pendientes.
 
+### Permisos básicos y propiedad: correcciones de comprensión
+
+El usuario interpretó correctamente 640: el propietario puede leer y escribir; el grupo tiene solo lectura; otros no tienen permisos. Con 644, un usuario ordinario que pueda atravesar el directorio podrá leer un archivo de root, aunque no modificar su contenido mediante los permisos ordinarios. No se recibió la salida de practica.txt; esa comprobación queda pendiente.
+
+Permisos en un directorio: r permite listar nombres, x atravesar la ruta y w (normalmente junto con x) crear, renombrar o eliminar entradas. Los permisos de un archivo se comprueban además de los de sus directorios padre. /root tiene 700 para proteger el directorio personal del administrador; no significa que todos los archivos del sistema pertenezcan a root o tengan 700. Por ejemplo, /etc pertenece a root y presenta 755.
+
+El propietario de un archivo nuevo suele ser el usuario efectivo del proceso que lo crea. El grupo normalmente proviene del grupo efectivo, con excepciones como los directorios SGID. chmod modifica permisos; chown modifica la propiedad y puede modificar el grupo; chgrp modifica el grupo.
+
+### Sticky bit: 1777
+
+La sesión FHS mostró /tmp como drwxrwxrwt (1777). El sticky bit limita la eliminación o renombrado de entradas en directorios compartidos a su propietario, al propietario del directorio o a usuarios con los privilegios correspondientes. No impide escribir en un archivo si este permite escritura. El usuario entendió que 1777 permite el uso compartido sin eliminación indiscriminada; 700 impediría el uso por otros usuarios ordinarios.
+
+### SGID en directorios compartidos
+
+SGID hace que los nuevos archivos creados bajo un directorio hereden su grupo propietario; los nuevos subdirectorios también suelen heredar el bit SGID. No transmite automáticamente todos los permisos ni modifica los archivos existentes. La ventaja en un servicio de archivos es mantener una propiedad de grupo coherente.
+
+En el laboratorio propio, dentro del directorio de prácticas:
+
+```bash
+mkdir compartido
+chmod 2770 compartido
+ls -ld compartido
+touch compartido/informe.txt
+ls -l compartido/
+```
+
+Resultados observados, sin nombres de cuentas ni marcas temporales:
+
+| Elemento | Permisos simbólicos | Octal |
+| --- | --- | --- |
+| compartido | drwxrws--- | 2770 |
+| informe.txt | -rw-rw-r-- | 664 |
+
+El archivo tenía el mismo grupo que el directorio. Como también coincidía con el grupo habitual de la cuenta, la práctica no prueba por sí sola la herencia frente a un grupo distinto; sí confirma el bit SGID y la propiedad resultante. En 664, el grupo puede escribir en el archivo, pero otros usuarios no pueden atravesar el directorio 2770 por la autorización ordinaria, aunque el archivo tenga lectura para otros. Los permisos iniciales de un archivo nuevo dependen de la aplicación, la umask y, cuando corresponda, ACL predeterminadas.
+
+El usuario efectuó chmod 770 y chmod g+s en el directorio. **Matiz de GNU chmod:** el modo numérico 770 puede preservar el SGID existente en un directorio. No se comprobó el modo del directorio entre ambas operaciones; listar los archivos interiores no muestra el modo del directorio. Para demostrar la diferencia, consultar el directorio tras retirar el bit explícitamente y restaurarlo:
+
+```bash
+chmod g-s compartido
+stat -c '%A %a %n' compartido
+chmod g+s compartido
+stat -c '%A %a %n' compartido
+```
+
+Resultado esperado: 770 y 2770, respectivamente. Esta verificación adicional queda pendiente. No cambiar permisos de directorios del sistema.
+
+Fuente: [chmod(1), manual de Debian](https://manpages.debian.org/trixie/coreutils/chmod.1.en.html).
+
+### SUID
+
+Siguiente concepto: diferencia entre propietario del fichero e identidad efectiva del proceso. Trabajar con inspección de permisos de programas legítimos, sin modificar ejecutables privilegiados. Pendiente.
+
 ## Alternativas a comparar
 
 Bash y otras shells; nano, vim o editor remoto; ps/top/htop; lectura manual de logs frente a journalctl; terminales múltiples frente a tmux (fase 04).
