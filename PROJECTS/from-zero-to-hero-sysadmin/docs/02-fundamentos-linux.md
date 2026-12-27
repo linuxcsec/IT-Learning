@@ -449,6 +449,38 @@ Comparar el GID de `id` con el cuarto campo de la entrada de la cuenta y el terc
 
 Referencias de Debian · [ls(1)](https://manpages.debian.org/trixie/coreutils/ls.1.en.html) y [adduser(8)](https://manpages.debian.org/trixie/adduser/adduser.8.en.html).
 
+### Cómo identifica Linux el grupo principal de Ana
+
+En SRV01, `lab-ana` recibió el UID `1001` y el GID principal `1001`. Los números coinciden por dos motivos independientes. El UID `1000` ya estaba ocupado y `adduser` eligió el primer UID libre del intervalo configurado. El GID ya pertenecía a `lab-soporte`, elegido con `--ingroup`.
+
+Para consultar solo los campos relevantes de las dos entradas locales, ejecutar sin `sudo`.
+
+```bash
+grep '^lab-ana:' /etc/passwd | cut -d: -f1,3,4
+grep '^lab-soporte:' /etc/group | cut -d: -f1,3,4
+```
+
+`grep` selecciona la línea que empieza por el nombre exacto seguido de dos puntos. `cut` usa ese separador y conserva los campos 1, 3 y 4. El significado de cada posición depende del archivo.
+
+| Archivo | Campo 1 | Campo 3 | Campo 4 |
+| --- | --- | --- | --- |
+| `/etc/passwd` | Cuenta | UID | GID principal |
+| `/etc/group` | Grupo | GID | Miembros explícitos |
+
+La relación se obtiene comparando el **campo 4 de la cuenta** con el **campo 3 del grupo**. Ana no aparecía en la lista de miembros explícitos de `lab-soporte`. Su cuenta ya indica que ese es su grupo principal. Otra persona del departamento podría tener UID `1002` y el mismo GID principal `1001`.
+
+#### Permisos del directorio personal
+
+En la práctica se identificaron la propietaria `lab-ana`, el grupo `lab-soporte` y los permisos `rwx` de la propietaria. Para averiguar qué pueden hacer los demás miembros del departamento, consultar el modo completo.
+
+```bash
+stat -c '%A %a %U %G %n' /home/lab-ana
+```
+
+En `%A`, después del indicador de tipo, se leen tres bloques de permisos en orden de propietario, grupo y otros. `%a` indica el modo en octal. Por ejemplo, con `700` el grupo tiene `---` y con `750` tiene `r-x`. En este último caso, los permisos del grupo permiten listar y recorrer el directorio, aunque la lectura de cada archivo depende también de sus propios permisos.
+
+Referencias de Debian · [passwd(5)](https://manpages.debian.org/trixie/passwd/passwd.5.en.html), [group(5)](https://manpages.debian.org/trixie/manpages/group.5.en.html) y [stat(1)](https://manpages.debian.org/trixie/coreutils/stat.1.en.html).
+
 ## Alternativas a comparar
 
 Bash y otras shells; nano, vim o editor remoto; ps/top/htop; lectura manual de logs frente a journalctl; terminales múltiples frente a tmux (fase 04).
