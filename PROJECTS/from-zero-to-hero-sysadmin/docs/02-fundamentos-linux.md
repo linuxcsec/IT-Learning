@@ -402,6 +402,53 @@ Las dos primeras consultas deberían devolver la misma entrada en esta VM. En la
 
 Referencias de Debian · [inode(7)](https://manpages.debian.org/trixie/manpages/inode.7.en.html), [stat(1)](https://manpages.debian.org/trixie/coreutils/stat.1.en.html), [groupmod(8)](https://manpages.debian.org/trixie/passwd/groupmod.8.en.html) y [groupdel(8)](https://manpages.debian.org/trixie/passwd/groupdel.8.en.html).
 
+### Reutilización de un UID
+
+En SRV01, las consultas por `lab-soporte` y por `1001` devolvieron la misma entrada. Para comparar las dos formas de representar al propietario y al grupo del informe, ejecutar desde la cuenta habitual.
+
+```bash
+ls -l ~/sysadmin-lab/permisos/compartido/informe.txt
+ls -ln ~/sysadmin-lab/permisos/compartido/informe.txt
+```
+
+La opción `-n` muestra el UID y el GID en las columnas de propietario y grupo. Los permisos y la propiedad del archivo permanecen intactos.
+
+Si un archivo con modo `600` conserva el UID `1005` después de eliminar la cuenta, una nueva cuenta con ese UID será reconocida como propietaria. Podrá leer y modificar el archivo si puede recorrer la ruta y los demás controles de acceso lo permiten. Reutilizar el UID por sí solo no restaura los grupos suplementarios ni el puesto de la persona anterior.
+
+### Primera cuenta de soporte
+
+Usar la cuenta ficticia `lab-ana` para comprobar dónde se registra el grupo principal. Antes de crearla, consultar si ya existe en SRV01.
+
+```bash
+getent passwd lab-ana
+echo $?
+ls -ld /home/lab-ana
+```
+
+Continuar solo si el código es `2` y el directorio `/home/lab-ana` no existe. Si la cuenta o el directorio ya existen, revisar su origen antes de reutilizarlos.
+
+```bash
+sudo adduser --ingroup lab-soporte --disabled-password --comment "Soporte" lab-ana
+```
+
+Si la cuenta habitual carece de acceso a `sudo`, ejecutar `su -`, repetir la orden de alta sin `sudo` y volver con `exit`.
+
+- `--ingroup lab-soporte` establece el grupo principal al crear la cuenta.
+- `--disabled-password` omite la configuración de una contraseña. Otros métodos de autenticación, como una clave SSH autorizada, podrían permitir iniciar sesión.
+- `--comment "Soporte"` añade una descripción ficticia.
+
+Consultar los datos de la cuenta sin abrir una sesión como ella.
+
+```bash
+id lab-ana
+getent passwd lab-ana
+getent group lab-soporte
+```
+
+Comparar el GID de `id` con el cuarto campo de la entrada de la cuenta y el tercer campo de la entrada del grupo. En esta VM se espera `1001` en los tres lugares. La pertenencia principal se registra en la cuenta. Por eso el último campo de la entrada del grupo puede seguir vacío.
+
+Referencias de Debian · [ls(1)](https://manpages.debian.org/trixie/coreutils/ls.1.en.html) y [adduser(8)](https://manpages.debian.org/trixie/adduser/adduser.8.en.html).
+
 ## Alternativas a comparar
 
 Bash y otras shells; nano, vim o editor remoto; ps/top/htop; lectura manual de logs frente a journalctl; terminales múltiples frente a tmux (fase 04).
