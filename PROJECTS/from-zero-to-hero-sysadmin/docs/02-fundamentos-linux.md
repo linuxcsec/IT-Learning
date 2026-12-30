@@ -481,6 +481,49 @@ En `%A`, después del indicador de tipo, se leen tres bloques de permisos en ord
 
 Referencias de Debian · [passwd(5)](https://manpages.debian.org/trixie/passwd/passwd.5.en.html), [group(5)](https://manpages.debian.org/trixie/manpages/group.5.en.html) y [stat(1)](https://manpages.debian.org/trixie/coreutils/stat.1.en.html).
 
+### Comprobar el modo 700 con dos cuentas de soporte
+
+En SRV01 se obtuvo `lab-ana:/home/lab-ana` al consultar la cuenta y `lab-soporte:1001` al consultar el grupo. Estas órdenes reproducen la selección de campos.
+
+```bash
+grep '^lab-ana:' /etc/passwd | cut -d: -f1,6
+grep '^lab-soporte:' /etc/group | cut -d: -f1,3
+stat -c '%A %a %n' /home/lab-ana
+```
+
+`cut` escribe una vez cada campo seleccionado, en el orden de entrada. Por eso `-f1,1,6` y `-f1,6` dieron el mismo resultado. El modo observado fue `drwx------` (`700`). Ana tiene `rwx`. Tanto el grupo `lab-soporte` como los demás usuarios tienen `---`.
+
+#### Dar de alta a Pedro
+
+El objetivo es comparar dos cuentas con UID distintos y el mismo grupo principal. Antes del alta, comprobar que el nombre y la ruta están libres.
+
+```bash
+getent passwd lab-pedro
+echo $?
+ls -ld /home/lab-pedro
+```
+
+Continuar solo si `getent` devuelve `2` y `ls` indica que la ruta no existe. Ejecutar el alta una sola vez. Si falla, revisar el mensaje antes de continuar.
+
+```bash
+sudo adduser --ingroup lab-soporte --disabled-password --comment "Soporte" lab-pedro
+```
+
+#### Comparar dos consultas con la identidad de Pedro
+
+```bash
+id lab-ana
+sudo -u lab-pedro id
+sudo -u lab-pedro ls -ld /home/lab-ana
+sudo -u lab-pedro ls -A /home/lab-ana
+```
+
+La opción `-u lab-pedro` ejecuta la orden como Pedro. Si se administra la VM desde una consola de `root` mediante `su -`, ejecutar el alta sin `sudo` y sustituir `sudo -u lab-pedro` por `runuser -u lab-pedro --` en las tres consultas.
+
+Con permiso de paso por `/home`, Pedro debería poder consultar los metadatos de la entrada `lab-ana` con `ls -ld`. La segunda consulta intenta enumerar el contenido del directorio. Con modo `700`, Pedro carece del permiso de lectura necesario y se espera una denegación. Compartir el GID principal no concede acceso por sí solo. Mantener el modo original durante la prueba.
+
+Referencias de Debian · [cut(1)](https://manpages.debian.org/trixie/coreutils/cut.1.en.html), [ls(1)](https://manpages.debian.org/trixie/coreutils/ls.1.en.html) y [sudo(8)](https://manpages.debian.org/trixie/sudo/sudo.8.en.html).
+
 ## Alternativas a comparar
 
 Bash y otras shells; nano, vim o editor remoto; ps/top/htop; lectura manual de logs frente a journalctl; terminales múltiples frente a tmux (fase 04).
