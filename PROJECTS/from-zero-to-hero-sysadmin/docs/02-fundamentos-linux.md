@@ -522,6 +522,27 @@ La opción `-u lab-pedro` ejecuta la orden como Pedro. Si se administra la VM de
 
 Con permiso de paso por `/home`, Pedro debería poder consultar los metadatos de la entrada `lab-ana` con `ls -ld`. La segunda consulta intenta enumerar el contenido del directorio. Con modo `700`, Pedro carece del permiso de lectura necesario y se espera una denegación. Compartir el GID principal no concede acceso por sí solo. Mantener el modo original durante la prueba.
 
+#### Distinguir el UID del GID antes de compartir documentos
+
+El UID observado de Pedro fue `1002`. Para comparar los grupos principales de ambas cuentas sin cambiar de usuario, consultar los campos de nombre, UID y GID en ese orden.
+
+```bash
+getent passwd lab-ana lab-pedro | cut -d: -f1,3,4
+getent group lab-soporte | cut -d: -f1,3
+```
+
+En la primera salida, comparar el último número de cada línea con el GID de `lab-soporte`. Si las dos cuentas se crearon con `--ingroup lab-soporte`, ambas deberían terminar en `1001`. Si el GID de Pedro difiere, consultar `id lab-pedro` para averiguar si soporte figura entre sus grupos suplementarios antes de cambiar nada.
+
+| Consulta como Pedro | Qué se consulta | Permiso relevante |
+| --- | --- | --- |
+| `ls -ld /home/lab-ana` | Metadatos del propio directorio, como permisos, propietario y grupo | Paso (`x`) por los directorios anteriores de la ruta |
+| `ls -A /home/lab-ana` | Nombres del contenido, incluidos los ocultos salvo `.` y `..` | Lectura (`r`) del directorio de Ana para enumerar los nombres |
+| `ls -A /home/lab-pedro` | Nombres del contenido del directorio de Pedro | Lectura del propio directorio |
+
+La opción `-d` hace que `ls` muestre el directorio en sí. La opción `-l` añade detalles. Incluso sin `-A`, un `ls /home/lab-ana` intenta listar el contenido y necesita permiso de lectura.
+
+Para aplicar el principio de mínimo privilegio, se propone mantener privados los directorios personales y reservar `/srv/lab-soporte` para los documentos de trabajo. Antes de crear el recurso, conviene identificar qué cuentas tienen acceso al grupo y qué permisos necesita el equipo sobre los archivos nuevos.
+
 Referencias de Debian · [cut(1)](https://manpages.debian.org/trixie/coreutils/cut.1.en.html), [ls(1)](https://manpages.debian.org/trixie/coreutils/ls.1.en.html) y [sudo(8)](https://manpages.debian.org/trixie/sudo/sudo.8.en.html).
 
 ## Alternativas a comparar
